@@ -1,5 +1,4 @@
-use std::cmp::Reverse;
-use std::collections::{BinaryHeap, HashMap};
+use std::collections::HashMap;
 use utils::Content;
 
 fn main() {
@@ -9,34 +8,22 @@ fn main() {
     #[allow(unused_mut)]
     let mut reader = Content::read_from_file(&fname);
 
-    let mut freq = HashMap::new();
+    let mut freq: HashMap<u32, usize> = HashMap::new();
     for line in reader {
         let id = line.trim().parse::<u32>().unwrap();
         //dbg!(id);
         *freq.entry(id).or_insert(0) += 1;
     }
 
-    let mut counts = BinaryHeap::new();
-    for (k, v) in freq.iter() {
-        // dbg!(k, v);
-        counts.push((v, k));
-    }
-
-    let mut solution1 = 1;
-    for i in 0..3 {
-        solution1 *= counts.pop().unwrap().1;
-    }
-
-    //counts.clear();
-    let mut counts2 = BinaryHeap::new();
-    for (k, v) in freq.iter() {
-        counts2.push(Reverse((v, k)));
-    }
-
-    let mut solution2 = 1;
-    for _ in 0..3 {
-        solution2 *= counts2.pop().unwrap().0 .1;
-    }
+    let mut counts: Vec<(usize, u32)> = freq.into_iter().map(|(k, v)| (v, k)).collect();
+    counts.sort_unstable();
+    let solution1: u64 = counts
+        .iter()
+        .rev()
+        .take(3)
+        .map(|&(_, id)| id as u64)
+        .product();
+    let solution2: u64 = counts.iter().take(3).map(|&(_, id)| id as u64).product();
     dbg!(solution1);
     dbg!(solution2);
 }
